@@ -1,10 +1,10 @@
 import pygame
 import time
 
+
 class Figure(pygame.sprite.Sprite):
-    def __init__(self, game_field, bricks_list):
+    def __init__(self, game_field):
         super().__init__()
-        self.bricks_list = bricks_list
         #Flag for checking if figure must be killed
         self.flag = False
 
@@ -22,7 +22,7 @@ class Figure(pygame.sprite.Sprite):
         self.fall_interval = 0.5
 
         #Pygame
-        self.color = (255, 0, 0)
+        self.color = -1
 
         self.image = pygame.Surface((50, 50))
         self.image.fill((self.color))
@@ -34,19 +34,32 @@ class Figure(pygame.sprite.Sprite):
         if key == pygame.K_a:
             if self.x_pos - 1 >= 0:
                 try:
-                    self.game_field[self.y_pos][self.x_pos-1] = 1
+                    if self.game_field[self.y_pos][self.x_pos - 1] == 0:
+                        # Deleting last figure pos
+                        self.game_field[self.y_pos][self.x_pos] = 0
+                        # New x pos
+                        self.x_pos -= 1
+                        # New figure pos
+                        self.game_field[self.y_pos][self.x_pos] = self.color
+                    else:
+                        pass
                 except IndexError:
                     pass
-                else:
-                    self.x_pos -= 1
 
         elif key == pygame.K_d:
             try:
-                self.game_field[self.y_pos][self.x_pos+1] = 1
+                if self.game_field[self.y_pos][self.x_pos+1] == 0:
+                    #Deleting last figure pos
+                    self.game_field[self.y_pos][self.x_pos] = 0
+                    #New x pos
+                    self.x_pos += 1
+                    #New figure pos
+                    self.game_field[self.y_pos][self.x_pos] = self.color
+                else:
+                    pass
             except IndexError:
                 pass
-            else:
-                self.x_pos += 1
+
 
 
     #Func for moving figure along the y-axis
@@ -57,11 +70,23 @@ class Figure(pygame.sprite.Sprite):
             self.last_fall_time = self.cur_time
 
             try:
-                self.game_field[self.y_pos+1][self.x_pos] = 1
+                if self.game_field[self.y_pos+1][self.x_pos] == 0:
+                    #Cleaning last figure position
+                    self.game_field[self.y_pos][self.x_pos] = 0
+                    #New y_pos
+                    self.y_pos += 1
+                    #Adding new figure pos
+                    self.game_field[self.y_pos][self.x_pos] = self.color
+                else:
+                    self.flag = True
+
             except IndexError:
                 self.flag = True
-            else:
-                self.y_pos += 1
+
+
+    def change_falling_speed(self, key):
+        if key == pygame.K_SPACE:
+            self.fall_interval = 0.05
 
 
     #Getting events from main game loop
@@ -69,6 +94,7 @@ class Figure(pygame.sprite.Sprite):
         for event in events:
             if event.type == pygame.KEYDOWN:
                 self.move_x(event.key)
+                self.change_falling_speed(event.key)
 
 
     #Making new rect for the figure after getting its new coords
@@ -82,5 +108,4 @@ class Figure(pygame.sprite.Sprite):
         self.rect_update()
 
         if self.flag:
-            self.bricks_list.append([self.rect, self.color])
             self.kill()
