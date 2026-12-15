@@ -9,78 +9,80 @@ class Figure(pygame.sprite.Sprite):
         self.flag = False
 
         #Position
-        self.y_pos = 0
-        self.x_pos = 5
+        self.position = [[0, 5], [0, 4],
+                         [1, 5], [1, 4]]
 
-        #Start figure pos
+        #Game field
         self.game_field = game_field
-        self.game_field[self.y_pos][self.x_pos] = 1
 
         #Time
         self.last_fall_time = 0
         self.cur_time = time.time()
         self.fall_interval = 0.5
 
-        #Pygame
+        #Figure color
         self.color = -1
 
+        #Pygame's image and rect
         self.image = pygame.Surface((50, 50))
-        self.image.fill((self.color))
+        self.rect = self.image.get_rect()
 
-        self.rect = pygame.Rect(self.x_pos*50, self.y_pos*50, 50, 50)
 
     #Func for moving figure along the x-axis
     def move_x(self, key):
+        ratio = None
+
         if key == pygame.K_a:
-            if self.x_pos - 1 >= 0:
-                try:
-                    if self.game_field[self.y_pos][self.x_pos - 1] == 0:
-                        # Deleting last figure pos
-                        self.game_field[self.y_pos][self.x_pos] = 0
-                        # New x pos
-                        self.x_pos -= 1
-                        # New figure pos
-                        self.game_field[self.y_pos][self.x_pos] = self.color
-                    else:
-                        pass
-                except IndexError:
-                    pass
-
+            ratio = -1
         elif key == pygame.K_d:
-            try:
-                if self.game_field[self.y_pos][self.x_pos+1] == 0:
-                    #Deleting last figure pos
-                    self.game_field[self.y_pos][self.x_pos] = 0
-                    #New x pos
-                    self.x_pos += 1
-                    #New figure pos
-                    self.game_field[self.y_pos][self.x_pos] = self.color
-                else:
-                    pass
-            except IndexError:
-                pass
+            ratio = 1
 
+        if ratio != None:
+            #Checks if new figure pos are correct
+            if all(0 <= i[1] + ratio < len(self.game_field[0]) for i in self.position):
+
+                #Delete all current figure pos to check its future pos
+                for pos in self.position:
+                    self.game_field[pos[0]][pos[1]] = 0
+
+                #Cheks if figure's new positions haven't been taken
+                if all(self.game_field[i[0]][i[1]+ratio] == 0 for i in self.position):
+                    #Updating figure's positions
+                    self.position = [[i[0], i[1]+ratio] for i in self.position]
+                    for pos in self.position:
+                        self.game_field[pos[0]][pos[1]] = self.color
+
+                else:
+                    for pos in self.position:
+                        self.game_field[pos[0]][pos[1]] = self.color
 
 
     #Func for moving figure along the y-axis
     def move_y(self):
         self.cur_time = time.time()
 
+        #Checking if it's time to move down
         if self.cur_time - self.last_fall_time > self.fall_interval:
             self.last_fall_time = self.cur_time
 
-            try:
-                if self.game_field[self.y_pos+1][self.x_pos] == 0:
-                    #Cleaning last figure position
-                    self.game_field[self.y_pos][self.x_pos] = 0
-                    #New y_pos
-                    self.y_pos += 1
-                    #Adding new figure pos
-                    self.game_field[self.y_pos][self.x_pos] = self.color
-                else:
-                    self.flag = True
+            #Checking if new figure pos are valid
+            if all(0 <= i[0]+1 < len(self.game_field) for i in self.position):
 
-            except IndexError:
+                #Delete all current figure pos to check its future pos
+                for pos in self.position:
+                    self.game_field[pos[0]][pos[1]] = 0
+
+                #Checking if new pos haven't beed taken
+                if all(self.game_field[i[0]+1][i[1]] == 0 for i in self.position):
+                    self.position = [[i[0]+1, i[1]] for i in self.position]
+                    for pos in self.position:
+                        self.game_field[pos[0]][pos[1]] = self.color
+
+                else:
+                    for pos in self.position:
+                        self.game_field[pos[0]][pos[1]] = self.color
+                    self.flag = True
+            else:
                 self.flag = True
 
 
@@ -97,15 +99,50 @@ class Figure(pygame.sprite.Sprite):
                 self.change_falling_speed(event.key)
 
 
-    #Making new rect for the figure after getting its new coords
-    def rect_update(self):
-        self.rect = pygame.Rect(self.x_pos*50, self.y_pos*50, 50, 50)
-
-
     def update(self, events):
         self.handle_events(events)
         self.move_y()
-        self.rect_update()
 
         if self.flag:
             self.kill()
+
+
+class I(Figure):
+    def __init__(self, game_field):
+        super().__init__(game_field)
+
+        #I color
+        self.color = -6
+
+        #Position
+        self.position = [[0, 5],
+                         [1, 5],
+                         [2, 5]]
+
+
+class O(Figure):
+    def __init__(self, game_field):
+        super().__init__(game_field)
+
+        #0 color
+        self.color = -7
+
+        #Position
+        self.position = [[0, 5], [0, 4],
+                         [1, 5], [1, 4]]
+
+
+class T(Figure):
+    def __init__(self, game_field):
+        super().__init__(game_field)
+
+        #T color
+        self.color = 2
+
+        #Position
+        self.position = [[0, 5],
+                         [1, 4], [1, 5], [1, 6]]
+
+
+
+
