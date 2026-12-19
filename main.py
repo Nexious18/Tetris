@@ -1,6 +1,7 @@
 import pygame
 import sys
-from classes import Figure, O, I, T
+from random import sample
+from classes import Figure, I, O, T, S, Z, J, L
 
 #Field
 field = [[0] * 10 for i in range(20)]
@@ -16,17 +17,13 @@ def draw_stripes():
 
 def render_bricks():
     colors = {
-        0: (30, 30, 30),
-        1: (255, 0, 0),
-        2: (138, 43, 226),
-        3: (0, 255, 0),
-        4: (0, 150, 255),
-        5: (255, 165, 0),+
-        6: (0, 255, 255),
-        7: (255, 255, 0),
-        8: (255, 20, 147),
-        9: (50, 205, 50),
-        10: (255, 255, 255),
+        1: (0, 240, 240),  # I
+        2: (240, 240, 0),  # O
+        3: (160, 0, 240),  # T
+        4: (0, 240, 0),  # S
+        5: (240, 0, 0),  # Z
+        6: (0, 0, 240),  # J
+        7: (240, 160, 0),  # L
     }
 
     for y in range(len(field)):
@@ -36,7 +33,7 @@ def render_bricks():
                 pygame.draw.rect(screen, colors[abs(field[y][x])], figure_rect)
 
 #Checks if line must be deleted
-def check_line(game_field):
+def check_rows(game_field):
     full_rows = []
 
     for indx in range(len(game_field) -1, -1, -1):
@@ -64,9 +61,20 @@ screen = pygame.display.set_mode((500, 1000))
 clock = pygame.time.Clock()
 
 #Tetris
-figure = T(field)
-figures = pygame.sprite.Group()
-figures.add(figure)
+figures_lst = [I, O, T, S, Z, J, L]
+sample_lst = sample(figures_lst, len(figures_lst))
+lst_indx = 0
+
+cur_figure = sample_lst[lst_indx](field)
+figures_group = pygame.sprite.Group()
+figures_group.add(cur_figure)
+
+figure_amount = 0
+figure_move_interval = 6
+
+press_time = 0
+cur_time = 0
+hold_delay = 300
 
 running = True
 while True:
@@ -77,18 +85,48 @@ while True:
         if event.type == pygame.QUIT:
             sys.exit(0)
 
+        if event.type == pygame.KEYDOWN:
+            if cur_figure.alive():
+                press_time = pygame.time.get_ticks()
+                cur_figure.move_x(event.key)
+
     screen.fill((0, 0, 0))
 
     #Updating current figure
-    if not figure.alive():
+    if not cur_figure.alive():
         update_field_elems(field)
-        check_line(field)
+        check_rows(field)
 
-        figure = Figure(field)
-        figures.add(figure)
+        lst_indx += 1
+        if lst_indx == len(sample_lst):
+            lst_indx = 0
+            sample_lst = sample(sample_lst, len(sample_lst))
 
-    figures.update(events)
-    figures.draw(screen)
+            cur_figure = sample_lst[lst_indx](field)
+            figures_group.add(cur_figure)
+
+        else:
+            cur_figure = sample_lst[lst_indx](field)
+            figures_group.add(cur_figure)
+
+    figures_group.update(events)
+
+    keys = pygame.key.get_pressed()
+
+    cur_time = pygame.time.get_ticks()
+
+    if cur_time - press_time > hold_delay:
+        if keys[pygame.K_a]:
+            figure_amount +=1
+            if figure_amount == figure_move_interval:
+                figure_amount = 0
+                cur_figure.move_x(pygame.K_a)
+        elif keys[pygame.K_d]:
+            figure_amount +=1
+            if figure_amount == figure_move_interval:
+                figure_amount = 0
+                cur_figure.move_x(pygame.K_d)
+
 
     #Update figures positions and Render them all
     render_bricks()

@@ -72,7 +72,7 @@ class Figure(pygame.sprite.Sprite):
                 for pos in self.position:
                     self.game_field[pos[0]][pos[1]] = 0
 
-                #Checking if new pos haven't beed taken
+                #Checking if new pos haven't been taken
                 if all(self.game_field[i[0]+1][i[1]] == 0 for i in self.position):
                     self.position = [[i[0]+1, i[1]] for i in self.position]
                     for pos in self.position:
@@ -86,6 +86,66 @@ class Figure(pygame.sprite.Sprite):
                 self.flag = True
 
 
+    def check_position(self, rotated_pos, wall_kick):
+        # A new array of new bricks pos
+        new_pos = [[y + wall_kick[0], x + wall_kick[1]] for y, x in rotated_pos]
+
+        # Checking if new positions are valid
+        for pos in new_pos:
+            if 0 <= pos[1] < len(self.game_field[0]) and 0 <= pos[0] < len(self.game_field):
+                continue
+            else:
+                return False
+
+        # Checking if new positions are occupied
+        for pos in new_pos:
+            if self.game_field[pos[0]][pos[1]] != 0:
+                return False
+
+        # Deleting old positions
+        for pos in self.position:
+            self.game_field[pos[0]][pos[1]] = 0
+
+        self.position = new_pos
+
+        # Changing old positions to new ones
+        for pos in self.position:
+            self.game_field[pos[0]][pos[1]] = self.color
+
+        return True
+
+
+    def rotate(self, key):
+        if key == pygame.K_c:
+            # Moving figure to the 0,0
+            min_y = min(y[0] for y in self.position)
+            min_x = min(x[0] for x in self.position)
+
+            new_position = [[-(x - min_x), y - min_y] for y, x in self.position]
+
+            # Rotating figure
+            new_min_y = min(y[0] for y in new_position)
+            new_min_x = min(x[0] for x in new_position)
+            edited_pos = [[y - new_min_y, x - new_min_x] for y, x in new_position]
+
+            # Getting figure back
+            rotated_pos = [[y + min_y, x + min_x] for y, x in edited_pos]
+
+            # Trying to correct the figure's pos
+            kicks = [
+                (0, 0),
+                (0, -1), (0, 1),
+                (0, -2), (0, 2),
+                (-1, 0),
+                (-1, -1), (-1, 1),
+                (-2, 0),
+                (0, -3), (0, 3),
+            ]
+            for kick in kicks:
+                if self.check_position(rotated_pos, kick):
+                    break
+
+
     def change_falling_speed(self, key):
         if key == pygame.K_SPACE:
             self.fall_interval = 0.05
@@ -95,8 +155,8 @@ class Figure(pygame.sprite.Sprite):
     def handle_events(self, events):
         for event in events:
             if event.type == pygame.KEYDOWN:
-                self.move_x(event.key)
                 self.change_falling_speed(event.key)
+                self.rotate(event.key)
 
 
     def update(self, events):
@@ -111,13 +171,14 @@ class I(Figure):
     def __init__(self, game_field):
         super().__init__(game_field)
 
-        #I color
-        self.color = -6
+        # I color
+        self.color = -1
 
-        #Position
+        # Position
         self.position = [[0, 5],
                          [1, 5],
-                         [2, 5]]
+                         [2, 5],
+                         [3, 5]]
 
 
 class O(Figure):
@@ -125,11 +186,15 @@ class O(Figure):
         super().__init__(game_field)
 
         #0 color
-        self.color = -7
+        self.color = -2
 
         #Position
         self.position = [[0, 5], [0, 4],
                          [1, 5], [1, 4]]
+
+
+    def rotate(self, key):
+        pass
 
 
 class T(Figure):
@@ -137,12 +202,58 @@ class T(Figure):
         super().__init__(game_field)
 
         #T color
-        self.color = 2
+        self.color = -3
 
         #Position
         self.position = [[0, 5],
                          [1, 4], [1, 5], [1, 6]]
 
 
+class S(Figure):
+    def __init__(self, game_field):
+        super().__init__(game_field)
+
+        # S position
+        self.color = -4
+
+        # Position
+        self.position = [[0, 5], [0, 6],
+                         [1, 4], [1, 5]]
 
 
+class Z(Figure):
+    def __init__(self, game_field):
+        super().__init__(game_field)
+
+        # Z color
+        self.color = -5
+
+        # Position
+        self.position = [[0, 4], [0, 5],
+                         [1, 5], [1, 6]]
+
+
+class J(Figure):
+    def __init__(self, game_field):
+        super().__init__(game_field)
+
+        # J color
+        self.color = -6
+
+        # Position
+        self.position = [[0, 5],
+                         [1, 5],
+                         [2, 4], [2, 5]]
+
+
+class L(Figure):
+    def __init__(self, game_field):
+        super().__init__(game_field)
+
+        # L color
+        self.color = -7
+
+        # Position
+        self.position = [[0, 5],
+                         [1, 5],
+                         [2, 5], [2, 6]]
