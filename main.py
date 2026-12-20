@@ -35,16 +35,20 @@ def render_bricks():
 #Checks if line must be deleted
 def check_rows(game_field):
     full_rows = []
+    row_clear_sound = pygame.mixer.Sound('Sounds/Lines Cleared.mp3')
+    row_clear_sound.set_volume(0.2)
 
     for indx in range(len(game_field) -1, -1, -1):
         if all(i > 0 for i in game_field[indx]):
             full_rows.append(indx)
+    if full_rows:
+        for indx in sorted(full_rows, reverse=True):
+            del game_field[indx]
 
-    for indx in sorted(full_rows, reverse=True):
-        del game_field[indx]
+        for _ in range(len(full_rows)):
+            game_field.insert(0, [0]*10)
 
-    for _ in range(len(full_rows)):
-        game_field.insert(0, [0]*10)
+        row_clear_sound.play()
 
 
 #Makes field's elems positive
@@ -54,11 +58,32 @@ def update_field_elems(game_field):
             game_field[y][x] = abs(game_field[y][x])
 
 
+# Generates new random figure's array
+def generate_array(all_figures, smpl_lst):
+    new_array = None
+
+    while True:
+        new_array = sample(all_figures, len(all_figures))
+        if new_array[0] != smpl_lst[-1]:
+            break
+
+    return new_array
+
+
 pygame.init()
 
 #Essential funcs
+pygame.display.set_caption('Tetris')
+image = pygame.image.load('Images/TetrisIcon.png')
+pygame.display.set_icon(image)
+
 screen = pygame.display.set_mode((500, 1000))
 clock = pygame.time.Clock()
+
+# Music
+pygame.mixer.music.load('Sounds/Main music.mp3')
+pygame.mixer.music.set_volume(0.2)
+pygame.mixer.music.play()
 
 #Tetris
 figures_lst = [I, O, T, S, Z, J, L]
@@ -69,9 +94,11 @@ cur_figure = sample_lst[lst_indx](field)
 figures_group = pygame.sprite.Group()
 figures_group.add(cur_figure)
 
+# Figure movement while holding
 figure_amount = 0
 figure_move_interval = 6
 
+# Time when click becomes holding
 press_time = 0
 cur_time = 0
 hold_delay = 300
@@ -100,7 +127,7 @@ while True:
         lst_indx += 1
         if lst_indx == len(sample_lst):
             lst_indx = 0
-            sample_lst = sample(sample_lst, len(sample_lst))
+            sample_lst = generate_array(figures_lst, sample_lst)
 
             cur_figure = sample_lst[lst_indx](field)
             figures_group.add(cur_figure)

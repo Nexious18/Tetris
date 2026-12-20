@@ -27,6 +27,15 @@ class Figure(pygame.sprite.Sprite):
         self.image = pygame.Surface((50, 50))
         self.rect = self.image.get_rect()
 
+        # Sounds
+        self.move_sound = pygame.mixer.Sound('Sounds/Move Figure.wav')
+        self.move_sound.set_volume(0.2)
+
+        self.rotate_sound = pygame.mixer.Sound('Sounds/Rotate Figure.wav')
+        self.rotate_sound.set_volume(0.2)
+
+        self.land_sound = pygame.mixer.Sound('Sounds/Figure Land.wav')
+        self.land_sound.set_volume(0.2)
 
     #Func for moving figure along the x-axis
     def move_x(self, key):
@@ -51,6 +60,8 @@ class Figure(pygame.sprite.Sprite):
                     self.position = [[i[0], i[1]+ratio] for i in self.position]
                     for pos in self.position:
                         self.game_field[pos[0]][pos[1]] = self.color
+
+                    self.move_sound.play()
 
                 else:
                     for pos in self.position:
@@ -112,6 +123,8 @@ class Figure(pygame.sprite.Sprite):
         for pos in self.position:
             self.game_field[pos[0]][pos[1]] = self.color
 
+        self.rotate_sound.play()
+
         return True
 
 
@@ -164,6 +177,7 @@ class Figure(pygame.sprite.Sprite):
         self.move_y()
 
         if self.flag:
+            self.land_sound.play()
             self.kill()
 
 
