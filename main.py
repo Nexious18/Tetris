@@ -1,7 +1,7 @@
 import pygame
 import sys
 from random import sample
-from classes import Figure, I, O, T, S, Z, J, L
+from figure_classes import Figure, I, O, T, S, Z, J, L
 
 #Field
 field = [[0] * 10 for i in range(20)]
@@ -70,6 +70,16 @@ def generate_array(all_figures, smpl_lst):
     return new_array
 
 
+# Check game's status
+def check_game_condition():
+    for y in range(4):
+        for x in range(4, 7):
+            if field[y][x] != 0:
+                return False
+
+    return True
+
+
 pygame.init()
 
 #Essential funcs
@@ -79,10 +89,11 @@ pygame.display.set_icon(image)
 
 screen = pygame.display.set_mode((500, 1000))
 clock = pygame.time.Clock()
+sound_volume = 0.2
 
 # Music
 pygame.mixer.music.load('Sounds/Main music.mp3')
-pygame.mixer.music.set_volume(0.2)
+pygame.mixer.music.set_volume(sound_volume)
 pygame.mixer.music.play()
 
 #Tetris
@@ -90,7 +101,7 @@ figures_lst = [I, O, T, S, Z, J, L]
 sample_lst = sample(figures_lst, len(figures_lst))
 lst_indx = 0
 
-cur_figure = sample_lst[lst_indx](field)
+cur_figure = sample_lst[lst_indx](field, sound_volume)
 figures_group = pygame.sprite.Group()
 figures_group.add(cur_figure)
 
@@ -103,8 +114,9 @@ press_time = 0
 cur_time = 0
 hold_delay = 300
 
+game_over = False
 running = True
-while True:
+while running:
     dt = clock.tick(60) / 1000.0
     events = pygame.event.get()
 
@@ -112,53 +124,65 @@ while True:
         if event.type == pygame.QUIT:
             sys.exit(0)
 
-        if event.type == pygame.KEYDOWN:
-            if cur_figure.alive():
-                press_time = pygame.time.get_ticks()
-                cur_figure.move_x(event.key)
-
-    screen.fill((0, 0, 0))
-
-    #Updating current figure
-    if not cur_figure.alive():
-        update_field_elems(field)
-        check_rows(field)
-
-        lst_indx += 1
-        if lst_indx == len(sample_lst):
-            lst_indx = 0
-            sample_lst = generate_array(figures_lst, sample_lst)
-
-            cur_figure = sample_lst[lst_indx](field)
-            figures_group.add(cur_figure)
+        if not game_over:
+            if event.type == pygame.KEYDOWN:
+                if cur_figure.alive():
+                    press_time = pygame.time.get_ticks()
+                    cur_figure.move_x(event.key)
 
         else:
-            cur_figure = sample_lst[lst_indx](field)
-            figures_group.add(cur_figure)
+            pass
 
-    figures_group.update(events)
+    # Main game loop
+    if not game_over:
+        if check_game_condition():
 
-    keys = pygame.key.get_pressed()
+            screen.fill((0, 0, 0))
 
-    cur_time = pygame.time.get_ticks()
+            #Updating current figure
+            if not cur_figure.alive():
+                update_field_elems(field)
+                check_rows(field)
 
-    if cur_time - press_time > hold_delay:
-        if keys[pygame.K_a]:
-            figure_amount +=1
-            if figure_amount == figure_move_interval:
-                figure_amount = 0
-                cur_figure.move_x(pygame.K_a)
-        elif keys[pygame.K_d]:
-            figure_amount +=1
-            if figure_amount == figure_move_interval:
-                figure_amount = 0
-                cur_figure.move_x(pygame.K_d)
+                lst_indx += 1
+                if lst_indx == len(sample_lst):
+                    lst_indx = 0
+                    sample_lst = generate_array(figures_lst, sample_lst)
 
+                    cur_figure = sample_lst[lst_indx](field, sound_volume)
+                    figures_group.add(cur_figure)
 
-    #Update figures positions and Render them all
-    render_bricks()
+                else:
+                    cur_figure = sample_lst[lst_indx](field, sound_volume)
+                    figures_group.add(cur_figure)
 
-    #Drawing field stripes
-    draw_stripes()
+            figures_group.update(events)
+
+            keys = pygame.key.get_pressed()
+
+            cur_time = pygame.time.get_ticks()
+
+            if cur_time - press_time > hold_delay:
+                if keys[pygame.K_a]:
+                    figure_amount +=1
+                    if figure_amount == figure_move_interval:
+                        figure_amount = 0
+                        cur_figure.move_x(pygame.K_a)
+                elif keys[pygame.K_d]:
+                    figure_amount +=1
+                    if figure_amount == figure_move_interval:
+                        figure_amount = 0
+                        cur_figure.move_x(pygame.K_d)
+
+            #Update figures positions and Render them all
+            render_bricks()
+
+            #Drawing field stripes
+            draw_stripes()
+
+    # Menu loop
+    else:
+        pass
+
 
     pygame.display.update()

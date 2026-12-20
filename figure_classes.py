@@ -3,7 +3,7 @@ import time
 
 
 class Figure(pygame.sprite.Sprite):
-    def __init__(self, game_field):
+    def __init__(self, game_field, sound_volume):
         super().__init__()
         #Flag for checking if figure must be killed
         self.flag = False
@@ -29,13 +29,13 @@ class Figure(pygame.sprite.Sprite):
 
         # Sounds
         self.move_sound = pygame.mixer.Sound('Sounds/Move Figure.wav')
-        self.move_sound.set_volume(0.2)
+        self.move_sound.set_volume(sound_volume)
 
         self.rotate_sound = pygame.mixer.Sound('Sounds/Rotate Figure.wav')
-        self.rotate_sound.set_volume(0.2)
+        self.rotate_sound.set_volume(sound_volume)
 
         self.land_sound = pygame.mixer.Sound('Sounds/Figure Land.wav')
-        self.land_sound.set_volume(0.2)
+        self.land_sound.set_volume(sound_volume)
 
     #Func for moving figure along the x-axis
     def move_x(self, key):
@@ -182,8 +182,8 @@ class Figure(pygame.sprite.Sprite):
 
 
 class I(Figure):
-    def __init__(self, game_field):
-        super().__init__(game_field)
+    def __init__(self, game_field, sound_volume):
+        super().__init__(game_field, sound_volume)
 
         # I color
         self.color = -1
@@ -196,8 +196,8 @@ class I(Figure):
 
 
 class O(Figure):
-    def __init__(self, game_field):
-        super().__init__(game_field)
+    def __init__(self, game_field, sound_volume):
+        super().__init__(game_field, sound_volume)
 
         #0 color
         self.color = -2
@@ -212,8 +212,8 @@ class O(Figure):
 
 
 class T(Figure):
-    def __init__(self, game_field):
-        super().__init__(game_field)
+    def __init__(self, game_field, sound_volume):
+        super().__init__(game_field, sound_volume)
 
         #T color
         self.color = -3
@@ -224,8 +224,8 @@ class T(Figure):
 
 
 class S(Figure):
-    def __init__(self, game_field):
-        super().__init__(game_field)
+    def __init__(self, game_field, sound_volume):
+        super().__init__(game_field, sound_volume)
 
         # S position
         self.color = -4
@@ -236,8 +236,8 @@ class S(Figure):
 
 
 class Z(Figure):
-    def __init__(self, game_field):
-        super().__init__(game_field)
+    def __init__(self, game_field, sound_volume):
+        super().__init__(game_field, sound_volume)
 
         # Z color
         self.color = -5
@@ -248,8 +248,8 @@ class Z(Figure):
 
 
 class J(Figure):
-    def __init__(self, game_field):
-        super().__init__(game_field)
+    def __init__(self, game_field, sound_volume):
+        super().__init__(game_field, sound_volume)
 
         # J color
         self.color = -6
@@ -261,8 +261,8 @@ class J(Figure):
 
 
 class L(Figure):
-    def __init__(self, game_field):
-        super().__init__(game_field)
+    def __init__(self, game_field, sound_volume):
+        super().__init__(game_field, sound_volume)
 
         # L color
         self.color = -7
