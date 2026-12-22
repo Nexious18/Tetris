@@ -28,13 +28,13 @@ class Figure(pygame.sprite.Sprite):
         self.rect = self.image.get_rect()
 
         # Sounds
-        self.move_sound = pygame.mixer.Sound('Sounds/Move Figure.wav')
+        self.move_sound = pygame.mixer.Sound('Sounds/move figure.wav')
         self.move_sound.set_volume(sound_volume)
 
-        self.rotate_sound = pygame.mixer.Sound('Sounds/Rotate Figure.wav')
+        self.rotate_sound = pygame.mixer.Sound('Sounds/rotate figure.wav')
         self.rotate_sound.set_volume(sound_volume)
 
-        self.land_sound = pygame.mixer.Sound('Sounds/Figure Land.wav')
+        self.land_sound = pygame.mixer.Sound('Sounds/figure landed.wav')
         self.land_sound.set_volume(sound_volume)
 
     #Func for moving figure along the x-axis
@@ -61,7 +61,11 @@ class Figure(pygame.sprite.Sprite):
                     for pos in self.position:
                         self.game_field[pos[0]][pos[1]] = self.color
 
-                    self.move_sound.play()
+                    try:
+                        self.move_sound.play()
+
+                    except pygame.error as e:
+                        print(f'Cant play {self.move_sound} | error: {e}')
 
                 else:
                     for pos in self.position:
@@ -123,7 +127,11 @@ class Figure(pygame.sprite.Sprite):
         for pos in self.position:
             self.game_field[pos[0]][pos[1]] = self.color
 
-        self.rotate_sound.play()
+        try:
+            self.rotate_sound.play()
+
+        except pygame.error as e:
+            print(f'Cant play {self.move_sound} | error: {e}')
 
         return True
 
